@@ -84,5 +84,22 @@ $('addToggle').onclick=()=>{$('addForm').classList.toggle('hidden');$('newDay').
 $('notifyBtn').onclick=async()=>{if(!('Notification'in window)){alert('Bu tarayıcı bildirimleri desteklemiyor.');return}let p=await Notification.requestPermission();if(p==='granted'){ $('notifyBtn').textContent='Bildirimler açık';notify('DersFlow bildirimleri açık','Zamanlayıcı bitince haber vereceğim.')}else alert('Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.')};
 $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function openAuth(){if(user){if(confirm('Hesaptan çıkış yapmak istiyor musun?'))sb.auth.signOut();return}authMode='login';updateAuthModal();$('authModal').classList.remove('hidden')}function updateAuthModal(){$('authTitle').textContent=authMode==='login'?'Giriş yap':'Ücretsiz hesap oluştur';$('authSubmit').textContent=authMode==='login'?'Giriş yap':'Hesap oluştur';$('switchText').textContent=authMode==='login'?'Hesabın yok mu?':'Zaten hesabın var mı?';$('switchAuth').textContent=authMode==='login'?'Kayıt ol':'Giriş yap';$('authMessage').textContent='E-posta doğrulaması istenebilir. Güçlü ve benzersiz bir şifre kullan.'}$('accountBtn').onclick=openAuth;$('closeAuth').onclick=()=>$('authModal').classList.add('hidden');$('switchAuth').onclick=()=>{authMode=authMode==='login'?'signup':'login';updateAuthModal()};$('authForm').onsubmit=async e=>{e.preventDefault();let email=$('email').value.trim(),password=$('password').value;$('authSubmit').disabled=true;try{let result=authMode==='login'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});if(result.error)throw result.error;if(authMode==='signup'&&!result.data.session)$('authMessage').textContent='Hesap oluşturuldu. Gelen doğrulama e-postasındaki bağlantıya tıkla, sonra giriş yap.';else{$('authMessage').textContent='Giriş başarılı.';$('authModal').classList.add('hidden')}}catch(err){$('authMessage').textContent=err.message||'İşlem başarısız.'}finally{$('authSubmit').disabled=false}};
-window.addEventListener('online',()=>{if(user)pushCloud()});window.addEventListener('beforeunload',()=>{if(running)tick()});if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));setupTopicForms();renderAll();initAuth();
+window.addEventListener('online',()=>{if(user)pushCloud()});window.addEventListener('beforeunload',()=>{if(running)tick()});if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (window.__dersflowReloaded) return;
+    window.__dersflowReloaded = true;
+    window.location.reload();
+  });
+
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('./sw.js', {
+        updateViaCache: 'none'
+      });
+      await registration.update();
+    } catch (error) {
+      console.error('DersFlow güncelleme hatası:', error);
+    }
+  });
+}setupTopicForms();renderAll();initAuth();
 </script></body></html>
