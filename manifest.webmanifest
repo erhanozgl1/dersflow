@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "DersFlow — Ders Çalışma Takibi",
+  "short_name": "DersFlow",
+  "description": "Ders planı, odaklanma zamanlayıcısı ve çalışma takibi.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1018",
+  "theme_color": "#10131d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
